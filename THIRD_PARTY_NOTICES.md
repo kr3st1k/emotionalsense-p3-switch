@@ -1,9 +1,11 @@
 # Third-party notices
 
 EmotionalSense itself (this repository, including the launcher and the
-`psprecomp` runtime) is MIT licensed (`LICENSE`). The launcher package
-carries the following third-party software. The game, its data and anything
-derived from them are **not** part of any release.
+`psprecomp` runtime) is MIT licensed (`LICENSE`). This is the Nintendo Switch
+port, based on upstream [burnermanx/emotionalsense-p3](https://github.com/burnermanx/emotionalsense-p3)
+(0.5.0); `psprecomp` is vendored in `psprecomp/` with the port's changes. The
+launcher package carries the following third-party software. The game, its data
+and anything derived from them are **not** part of any release.
 
 | Component | Where | Licence | Source / notes |
 |---|---|---|---|

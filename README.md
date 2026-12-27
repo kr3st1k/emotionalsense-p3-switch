@@ -1,14 +1,17 @@
 # EmotionalSense-P3 — Nintendo Switch port
 
+> **Based on upstream [EmotionalSense-P3](https://github.com/burnermanx/emotionalsense-p3)**
+> — version 0.5.0 (tag `v0.5.0`, commit `74a91f6`), MIT licensed.
+> This is a new repository for the Nintendo Switch port, not the upstream
+> project.
+
 **DJMAX Portable 3** (PSP, 2010; Korean, Japanese, USA and PSN USA editions)
 statically recompiled and running as a native **Nintendo Switch homebrew**
 application: an `.nro` launched from the homebrew menu, or an installable
 `.nsp` that starts from the home menu like any other title.
 
-This repository is a new repository for the Switch port, based on
-[EmotionalSense-P3 0.5.0](https://github.com/burnermanx/emotionalsense-p3)
-(MIT). The `psprecomp` toolkit is vendored here (not a submodule), because the
-port changes it too (GLES renderer, Switch input and audio, controller hooks).
+The `psprecomp` toolkit is vendored here (not a submodule), because the port
+changes it too (GLES renderer, Switch input and audio, controller hooks).
 Upstream 0.6.0 and later are not merged yet.
 
 > [!CAUTION]

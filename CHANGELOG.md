@@ -15,6 +15,9 @@ release notes on GitHub. The technical list under `###` headings stays here.
 
 ### Nintendo Switch port
 
+Based on upstream [EmotionalSense-P3 0.5.0](https://github.com/burnermanx/emotionalsense-p3)
+(tag `v0.5.0`, commit `74a91f6`).
+
 - **Native Nintendo Switch homebrew**: an `.nro` for hbmenu and installable
   `.nsp` titles (small NSP with the data on the SD card, full NSP with the data
   in the title's RomFS; title id `0100d1a0b3c00000`).
