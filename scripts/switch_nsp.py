@@ -61,7 +61,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TITLE_ID = "0100d1a0b3c00000"
 APP_TITLE = "EmotionalSense-P3"
 APP_AUTHOR = "burnermanx / Switch port"
-APP_VERSION = "0.5.0"          # keep in sync with project(... VERSION) in CMakeLists.txt
+APP_VERSION = "0.6.0"          # keep in sync with project(... VERSION) in CMakeLists.txt
 NPDS_JSON = ROOT / "switch" / "npdm.json"
 ICON = ROOT / "switch" / "icon.jpg"
 
