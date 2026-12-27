@@ -13,6 +13,8 @@ release notes on GitHub. The technical list under `###` headings stays here.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Nintendo Switch port
 
 Based on upstream [EmotionalSense-P3 0.5.0](https://github.com/burnermanx/emotionalsense-p3)
@@ -36,8 +38,10 @@ Based on upstream [EmotionalSense-P3 0.5.0](https://github.com/burnermanx/emotio
   with a build stamp, input trace, live option decisions and the UMD verdict.
 - **Ryujinx-tested** NRO and NSP builds, keyboard input and gameplay routes.
 - `psprecomp` is vendored in this repository (no submodule).
+- **Windows: the build works again.** The GLES renderer no longer breaks the
+  Windows build.
 
-Upstream 0.6.0 is not merged yet.
+Upstream 0.6.0 and later are not merged yet.
 
 ## [0.5.0] - 2026-12-23
 

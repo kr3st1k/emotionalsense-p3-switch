@@ -215,7 +215,7 @@ and the option semantics are in [`docs/buttons.md`](docs/buttons.md),
 
 Create an empty file `sdmc:/switch/es-debug` and run the game: the log goes to
 `sdmc:/switch/es-debug.log` (delete the marker for normal play). It contains
-the build stamp (`build: EmotionalSense-P3 0.5.0 (<date> <time>)`), the
+the build stamp (`build: EmotionalSense-P3 0.6.0 (<date> <time>)`), the
 frame-rate trace, the input trace, the live option decisions
 (`2t: triggers as stick=..`, `dpad: left side track=..`, `input[...]: dpad
 0080 -> left track face 8000 (ax=0)`) and the UMD check verdict (`umd: check
