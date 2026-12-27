@@ -1337,7 +1337,9 @@ static void gles_shutdown(void) {
     g_present_done = 0;
     free(g_q_prod.data); g_q_prod.data = NULL; g_q_prod.len = g_q_prod.cap = 0;
     free(g_q_cons.data); g_q_cons.data = NULL; g_q_cons.len = g_q_cons.cap = 0;
+#ifdef PSPRECOMP_GLES_OWN_PRESENT
     g_dp_ok = 0;
+#endif
     g_present_owned = 0;
     if (g_egl_dpy != EGL_NO_DISPLAY) {
         eglMakeCurrent(g_egl_dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
