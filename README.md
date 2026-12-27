@@ -5,6 +5,22 @@
 > This is a new repository for the Nintendo Switch port, not the upstream
 > project.
 
+> [!WARNING]
+> **Vibe-coded port, made with DeepSeek Flash.** The Nintendo Switch port in
+> this repository (renderer, audio, input, options, NSP packaging, scripts and
+> docs) was written and edited by an AI coding agent — **DeepSeek Flash** — in
+> a "vibe coding" workflow. It has **not** been audited or reviewed line by
+> line by a human. It boots, plays and passes the tests described below under
+> Ryujinx, but it may contain bugs, crashes, memory-safety issues, undefined
+> behaviour or regressions that the tests did not catch, especially on real
+> Switch hardware. Treat it as an experimental hobby port: **back up your
+> saves** (`sdmc:/switch/EmotionalSense-P3-data/ms/`), keep a copy of your SD
+> card, don't run it on a console you cannot afford to lose, and read the code
+> before relying on it. It is provided **"as is"**, without warranty of any
+> kind (MIT licence). The upstream EmotionalSense-P3 0.5.0 code is a separate
+> project; this warning covers the Switch port changes and everything added in
+> this repository.
+
 **DJMAX Portable 3** (PSP, 2010; Korean, Japanese, USA and PSN USA editions)
 statically recompiled and running as a native **Nintendo Switch homebrew**
 application: an `.nro` launched from the homebrew menu, or an installable
