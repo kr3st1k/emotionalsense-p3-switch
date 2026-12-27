@@ -1,0 +1,18 @@
+/* av_offset.h -- audio/video offsets in ms (--audio-offset, --video-offset; round 67, docs/av-offset.md). */
+#pragma once
+
+#include <stdint.h>
+
+#define ES_AUDIO_OFFSET_MIN (-200)
+#define ES_AUDIO_OFFSET_MAX 500
+#define ES_VIDEO_OFFSET_MIN (-200)
+#define ES_VIDEO_OFFSET_MAX 200
+
+/* Whole milliseconds in range; NULL or "" is 0, anything else logs and is 0. */
+void es_av_offset_set(const char *audio, const char *video);
+/* The offsets in use, and new ones at once (the calibration). */
+void es_av_offset_get(int *audio_ms, int *video_ms);
+void es_av_offset_apply(int audio_ms, int video_ms);
+
+/* The chart is parsed and the judge's note list about to be built (calib.c's wrap): applies the audio offset to it. */
+void es_av_chart(uint32_t chart);

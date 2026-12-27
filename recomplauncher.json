@@ -1,0 +1,449 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "EmotionalSense-P3",
+  "repo": "burnermanx/emotionalsense-p3",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your DJMAX Portable 3 disc image (Korea, Japan or USA; or the USA PSN version, decrypted): .iso, .chd, .cso or .zso, or a folder that holds the extracted PSP_GAME.",
+      "formats": [
+        { "type": "file", "extensions": ["iso", "chd", "cso", "zso"] },
+        { "type": "folder" }
+      ],
+      "dumps": [
+        { "name": "Korea (ULKS-46236)", "size": 1777631232, "crc32": "d3ed5d32" },
+        { "name": "Japan (ULJM-05836)", "size": 1769144320, "crc32": "8fd5d732" },
+        { "name": "USA (ULUS-10538)", "size": 1774223360, "crc32": "ff14bcc6" }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["EmotionalSense-P3.exe", "EmotionalSense-P3.AppImage", "EmotionalSense-P3"],
+    "args": ["--run", "--data", "{data}"]
+  },
+  "prepare": {
+    "program": ["EmotionalSense-P3.exe", "EmotionalSense-P3.AppImage", "EmotionalSense-P3"],
+    "args": ["--prepare", "--progress-lines", "--iso={input:game}", "--data", "{data}"],
+    "label": "Recompiling the game for this computer from your disc",
+    "done": ["{data}/es_prepared.json"],
+    "keeps_copy": true,
+    "options": [
+      {
+        "id": "ai_pack",
+        "label": "Build the AI texture pack (downloads about 120 MB of tools, takes about 15 minutes)",
+        "note": "Made on this computer from your disc with the quality chosen in Settings (Standard by default). It is optional and not needed to play; you can also build it later with --build-textures.",
+        "args": ["--build-textures"],
+        "license": { "name": "Real-ESRGAN, BSD-3-Clause", "url": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE" }
+      }
+    ]
+  },
+  "saves": [
+    "{data}/ms/PSP/SAVEDATA",
+    "{data}/es_scores.json",
+    "{data}/es_speed.json"
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "json",
+      "file": [{ "path": "{data}/launcher.json" }]
+    }
+  ],
+  "groups": [
+    { "id": "Advanced", "advanced": true }
+  ],
+  "settings": [
+    {
+      "id": "edition", "label": "Edition to play", "group": "Gameplay",
+      "help": "Which prepared version of the game starts (Last played: the one you played last). An edition that is not prepared on this computer falls back to Korea 1.00. Updates (Korea 1.02, USA 1.01) are prepared from their PBOOT.PBP with the launcher or --update.",
+      "choices": [
+        { "label": "Last played", "set": { "edition": "\"auto\"" } },
+        { "label": "Korea 1.00", "set": { "edition": "\"kr100\"" } },
+        { "label": "Korea 1.02 (update)", "set": { "edition": "\"kr102\"" } },
+        { "label": "Japan 1.01", "set": { "edition": "\"jp\"" } },
+        { "label": "USA 1.00", "set": { "edition": "\"us100\"" } },
+        { "label": "USA 1.01 (update)", "set": { "edition": "\"us101\"" } },
+        { "label": "USA PSN 2.00", "set": { "edition": "\"us200\"" } }
+      ],
+      "defaults": { "edition": "\"auto\"" }
+    },
+    {
+      "id": "fever", "label": "Fever mode", "group": "Gameplay",
+      "help": "Respect: Fever starts by itself and the lane keeps your speed. Original: the X button, as on the PSP. MISSION always uses Original.",
+      "choices": [
+        { "label": "Respect", "set": { "fever": "\"respect\"" } },
+        { "label": "Original", "set": { "fever": "\"original\"" } }
+      ],
+      "defaults": { "fever": "\"respect\"" }
+    },
+    {
+      "id": "score", "label": "Scoring system", "group": "Gameplay",
+      "help": "Respect: your judgment percentage out of 1,000,000. Original: the PSP score. Both records are kept; MISSION always uses Original.",
+      "choices": [
+        { "label": "Respect", "set": { "score": "\"respect\"" } },
+        { "label": "Original", "set": { "score": "\"original\"" } }
+      ],
+      "defaults": { "score": "\"respect\"" }
+    },
+    {
+      "id": "speed", "label": "Speed system", "group": "Gameplay",
+      "help": "Respect: Auto Velocity, steps of 0.1 from 1.0 to 7.0, the same look at any BPM. Original: the PSP speeds. MISSION always uses Original.",
+      "choices": [
+        { "label": "Respect", "set": { "speed": "\"respect\"" } },
+        { "label": "Original", "set": { "speed": "\"original\"" } }
+      ],
+      "defaults": { "speed": "\"respect\"" }
+    },
+    {
+      "id": "confirm", "label": "Confirm button", "group": "Gameplay",
+      "help": "Which button confirms in the menus. Auto: circle in Japanese and Korean, cross in the other languages.",
+      "choices": [
+        { "label": "Auto", "set": { "confirm": "\"auto\"" } },
+        { "label": "Cross", "set": { "confirm": "\"cross\"" } },
+        { "label": "Circle", "set": { "confirm": "\"circle\"" } }
+      ],
+      "defaults": { "confirm": "\"auto\"" }
+    },
+    {
+      "id": "button_style", "label": "Button symbols", "group": "Gameplay",
+      "help": "The button symbols the game draws. Auto follows the controller you use (RecompLauncher's pad family until one is connected).",
+      "choices": [
+        { "label": "Auto", "set": { "button_style": "\"auto\"" } },
+        { "label": "PlayStation", "set": { "button_style": "\"playstation\"" } },
+        { "label": "Xbox", "set": { "button_style": "\"xbox\"" } },
+        { "label": "Steam Deck", "set": { "button_style": "\"steamdeck\"" } },
+        { "label": "Switch", "set": { "button_style": "\"switch\"" } }
+      ],
+      "defaults": { "button_style": "\"auto\"" }
+    },
+    {
+      "id": "triggers_2t", "label": "Triggers in 3.2T, 4.2T and 6.2T", "group": "Gameplay",
+      "help": "Stick: LT and RT play the two side notes, like the PSP's analog stick. L/R: they act as the L and R buttons (speed).",
+      "choices": [
+        { "label": "Stick", "set": { "triggers_2t": "\"stick\"" } },
+        { "label": "L/R", "set": { "triggers_2t": "\"lr\"" } }
+      ],
+      "defaults": { "triggers_2t": "\"stick\"" }
+    },
+    {
+      "id": "keys", "label": "Keyboard", "group": "Controls",
+      "help": "The keyboard key of each PSP button. 4B plays with Left, Up, Triangle and Circle. Esc, F9, F11, F12 and the mouse cannot be used.",
+      "bindings": {
+        "max": 1,
+        "actions": [
+          { "label": "Up", "key": "key_up" },
+          { "label": "Down", "key": "key_down" },
+          { "label": "Left", "key": "key_left" },
+          { "label": "Right", "key": "key_right" },
+          { "label": "Cross", "key": "key_cross" },
+          { "label": "Circle", "key": "key_circle" },
+          { "label": "Square", "key": "key_square" },
+          { "label": "Triangle", "key": "key_triangle" },
+          { "label": "L", "key": "key_l" },
+          { "label": "R", "key": "key_r" },
+          { "label": "START", "key": "key_start" },
+          { "label": "SELECT", "key": "key_select" },
+          { "label": "Stick left", "key": "key_stick_left" },
+          { "label": "Stick right", "key": "key_stick_right" },
+          { "label": "Trigger L", "key": "key_trigger_left" },
+          { "label": "Trigger R", "key": "key_trigger_right" }
+        ]
+      },
+      "defaults": {
+        "key_up": "Up",
+        "key_down": "Down",
+        "key_left": "Left",
+        "key_right": "Right",
+        "key_cross": "Z",
+        "key_circle": "X",
+        "key_square": "A",
+        "key_triangle": "S",
+        "key_l": "Q",
+        "key_r": "W",
+        "key_start": "Return",
+        "key_select": "Backspace",
+        "key_stick_left": "E",
+        "key_stick_right": "R",
+        "key_trigger_left": "",
+        "key_trigger_right": ""
+      }
+    },
+    {
+      "id": "pad", "label": "Controller", "group": "Controls",
+      "help": "The controller button of each PSP button, by position (A is the bottom one). Press a button of the controller, not a key.",
+      "bindings": {
+        "max": 1,
+        "actions": [
+          { "label": "Up", "key": "pad_up", "pad": true },
+          { "label": "Down", "key": "pad_down", "pad": true },
+          { "label": "Left", "key": "pad_left", "pad": true },
+          { "label": "Right", "key": "pad_right", "pad": true },
+          { "label": "Cross", "key": "pad_cross", "pad": true },
+          { "label": "Circle", "key": "pad_circle", "pad": true },
+          { "label": "Square", "key": "pad_square", "pad": true },
+          { "label": "Triangle", "key": "pad_triangle", "pad": true },
+          { "label": "L", "key": "pad_l", "pad": true },
+          { "label": "R", "key": "pad_r", "pad": true },
+          { "label": "START", "key": "pad_start", "pad": true },
+          { "label": "SELECT", "key": "pad_select", "pad": true }
+        ]
+      },
+      "defaults": {
+        "pad_up": "D-Pad Up",
+        "pad_down": "D-Pad Down",
+        "pad_left": "D-Pad Left",
+        "pad_right": "D-Pad Right",
+        "pad_cross": "A",
+        "pad_circle": "B",
+        "pad_square": "X",
+        "pad_triangle": "Y",
+        "pad_l": "LB",
+        "pad_r": "RB",
+        "pad_start": "Start",
+        "pad_select": "Back"
+      }
+    },
+    {
+      "id": "app_update_check", "label": "Check for program updates", "group": "Advanced",
+      "help": "Shows a notice when a new version of EmotionalSense-P3 is out (once a day at most). RecompLauncher installs the update itself; this only turns the notice off.",
+      "choices": [
+        { "label": "On", "set": { "app_update_check": "\"on\"" } },
+        { "label": "Off", "set": { "app_update_check": "\"off\"" } }
+      ],
+      "defaults": { "app_update_check": "\"on\"" }
+    },
+    {
+      "id": "unlock", "label": "Unlock all songs", "group": "Gameplay",
+      "help": "Every chart and the 4.2T and 6.2T modes. What the game saves while it's on stays unlocked.",
+      "choices": [
+        { "label": "On", "set": { "unlock": "true" } },
+        { "label": "Off", "set": { "unlock": "false" } }
+      ],
+      "defaults": { "unlock": "true" }
+    },
+    {
+      "id": "unlock_items", "label": "Unlock all items", "group": "Gameplay",
+      "help": "DJ icons, crews, gear, notes, gallery and videos. Crews carry gameplay skills.",
+      "choices": [
+        { "label": "On", "set": { "unlock_items": "true" } },
+        { "label": "Off", "set": { "unlock_items": "false" } }
+      ],
+      "when": { "unlock": "true" },
+      "defaults": { "unlock_items": "true" }
+    },
+    {
+      "id": "language", "label": "Language", "group": "Gameplay",
+      "help": "The game's own prompts and the setup messages. Auto follows your system.",
+      "choices": [
+        { "label": "Auto", "set": { "language": "\"auto\"" } },
+        { "label": "English", "set": { "language": "\"en\"" } },
+        { "label": "Português (Brasil)", "set": { "language": "\"pt-BR\"" } },
+        { "label": "Español", "set": { "language": "\"es\"" } },
+        { "label": "日本語", "set": { "language": "\"ja\"" } },
+        { "label": "한국어", "set": { "language": "\"ko\"" } }
+      ],
+      "defaults": { "language": "\"auto\"" }
+    },
+    {
+      "id": "scale", "label": "Internal resolution", "group": "Video",
+      "help": "What the game draws at. 1x is the PSP's 480x272; Auto fits your screen.",
+      "choices": [
+        { "label": "Auto", "set": { "scale": "\"auto\"" } },
+        { "label": "1x", "set": { "scale": "\"1\"" } },
+        { "label": "2x", "set": { "scale": "\"2\"" } },
+        { "label": "3x", "set": { "scale": "\"3\"" } },
+        { "label": "4x", "set": { "scale": "\"4\"" } },
+        { "label": "5x", "set": { "scale": "\"5\"" } },
+        { "label": "6x", "set": { "scale": "\"6\"" } },
+        { "label": "7x", "set": { "scale": "\"7\"" } },
+        { "label": "8x", "set": { "scale": "\"8\"" } }
+      ],
+      "defaults": { "scale": "\"auto\"" }
+    },
+    {
+      "id": "present_filter", "label": "Picture filter", "group": "Video",
+      "help": "How the picture is scaled to your screen. Sharp keeps pixels crisp without uneven columns; Nearest is plain pixels; Linear is smooth.",
+      "choices": [
+        { "label": "Sharp", "set": { "present_filter": "\"sharp\"" } },
+        { "label": "Nearest", "set": { "present_filter": "\"nearest\"" } },
+        { "label": "Linear", "set": { "present_filter": "\"linear\"" } }
+      ],
+      "defaults": { "present_filter": "\"sharp\"" }
+    },
+    {
+      "id": "aa", "label": "Anti-aliasing", "group": "Video",
+      "help": "Draws at 2x or 4x the resolution and shrinks it, smoothing jagged edges. Costs graphics power.",
+      "choices": [
+        { "label": "Off", "set": { "aa": "\"off\"" } },
+        { "label": "2x", "set": { "aa": "\"ssaa2\"" } },
+        { "label": "4x", "set": { "aa": "\"ssaa4\"" } }
+      ],
+      "defaults": { "aa": "\"off\"" }
+    },
+    {
+      "id": "tex_upscale", "label": "Texture upscale", "group": "Video",
+      "help": "Enlarges textures 4x with a Lanczos filter on a helper thread, for the ones that have no file in the texture pack. Sharper edges at the price of memory (about 2.5 MB of graphics memory per texture). A texture pack, when there is one, always wins. Needs Vulkan.",
+      "choices": [
+        { "label": "Off", "set": { "tex_upscale": "\"off\"" } },
+        { "label": "Lanczos 4x", "set": { "tex_upscale": "\"lanczos\"" } }
+      ],
+      "defaults": { "tex_upscale": "\"off\"" }
+    },
+    {
+      "id": "texpack", "label": "AI texture pack", "group": "Video",
+      "help": "Draws the game's textures at 4x from a pack the AI model makes on your computer from your own disc; nothing is downloaded ready-made. Make it with the 'Build the AI texture pack' tick when you set the game up, or later by running EmotionalSense-P3 --build-textures --data <the game's data folder>. Needs Vulkan.",
+      "choices": [
+        { "label": "Off", "set": { "texpack": "\"off\"" } },
+        { "label": "On", "set": { "texpack": "\"on\"" } }
+      ],
+      "defaults": { "texpack": "\"off\"" }
+    },
+    {
+      "id": "texpack_model", "label": "AI pack quality", "group": "Video",
+      "when": { "texpack": "\"on\"" },
+      "help": "Standard (avideo4): small model, any Vulkan graphics card, about 15 minutes. Maximum (TextureDAT2): sharper, needs an NVIDIA or Windows DirectML GPU to be bearable. Applies the next time the pack is built (the tick at setup, or --build-textures).",
+      "choices": [
+        { "label": "Standard (avideo4)", "set": { "texpack_model": "\"avideo4\"" } },
+        { "label": "Maximum (TextureDAT2)", "set": { "texpack_model": "\"dat2\"" } }
+      ],
+      "defaults": { "texpack_model": "\"avideo4\"" }
+    },
+    {
+      "id": "texpack_auto", "label": "Upscale new textures while playing", "group": "Video",
+      "when": { "texpack": "\"on\"" },
+      "help": "With the AI texture pack on, textures the game finds that the pack does not have yet are upscaled in the background, at low priority, only in the menus and the song list (never during a song; a small box in the corner says so), and show up in the pack during the same session. Needs the Standard (avideo4) pack and the tools already downloaded: nothing is downloaded during a game.",
+      "choices": [
+        { "label": "On", "set": { "texpack_auto": "\"on\"" } },
+        { "label": "Off", "set": { "texpack_auto": "\"off\"" } }
+      ],
+      "defaults": { "texpack_auto": "\"on\"" }
+    },
+    {
+      "id": "high_fps", "label": "High frame rate", "group": "Video",
+      "help": "Draws extra frames between the game's own 60 per second so notes and menus move smoothly on a 75 to 240 Hz screen. Timing and score do not change. Needs Vulkan. Automatic turns it on for a fixed refresh screen above 62 Hz and leaves it off on a 60 Hz or VRR screen. On Windows, Automatic leaves it off for now.",
+      "choices": [
+        { "label": "Automatic", "set": { "high_fps": "\"auto\"" } },
+        { "label": "Off", "set": { "high_fps": "\"off\"" } },
+        { "label": "On", "set": { "high_fps": "\"on\"" } }
+      ],
+      "defaults": { "high_fps": "\"auto\"" }
+    },
+    {
+      "id": "audio_offset", "label": "Audio offset (ms)", "group": "Audio",
+      "help": "Positive when the sound arrives late: notes and judgment wait for it.",
+      "slider": { "key": "audio_offset", "min": -200, "max": 500, "step": 1, "format": "%d" },
+      "defaults": { "audio_offset": "0" }
+    },
+    {
+      "id": "video_offset", "label": "Video offset (ms)", "group": "Video",
+      "help": "Positive draws the notes earlier, to make up for a slow display. Judgment does not change.",
+      "slider": { "key": "video_offset", "min": -200, "max": 200, "step": 1, "format": "%d" },
+      "defaults": { "video_offset": "0" }
+    },
+    {
+      "id": "audio_output", "label": "Audio output", "group": "Audio",
+      "help": "Mono mixes both channels, for devices with a single speaker. It also applies to headphones.",
+      "choices": [
+        { "label": "Stereo", "set": { "audio_output": "\"stereo\"" } },
+        { "label": "Mono", "set": { "audio_output": "\"mono\"" } }
+      ],
+      "defaults": { "audio_output": "\"stereo\"" }
+    },
+    {
+      "id": "audio_buf", "label": "Audio buffer", "group": "Audio",
+      "help": "Lower responds faster; raise it if the sound crackles.",
+      "choices": [
+        { "label": "Auto", "set": { "audio_buf": "\"auto\"" } },
+        { "label": "Low", "set": { "audio_buf": "\"low\"" } },
+        { "label": "Normal", "set": { "audio_buf": "\"normal\"" } },
+        { "label": "High", "set": { "audio_buf": "\"high\"" } },
+        { "label": "16 ms", "set": { "audio_buf": "\"16\"" } },
+        { "label": "24 ms", "set": { "audio_buf": "\"24\"" } },
+        { "label": "32 ms", "set": { "audio_buf": "\"32\"" } },
+        { "label": "40 ms", "set": { "audio_buf": "\"40\"" } },
+        { "label": "60 ms", "set": { "audio_buf": "\"60\"" } }
+      ],
+      "defaults": { "audio_buf": "\"auto\"" }
+    },
+    {
+      "id": "high_fps_effects", "label": "High frame rate: effects", "group": "Video",
+      "help": "With High frame rate on: judgment, combo and other effects that grow, move or fade are drawn smoothly between frames too, about one frame (17 ms) late. The notes are not delayed.",
+      "choices": [
+        { "label": "On", "set": { "high_fps_effects": "\"on\"" } },
+        { "label": "Off", "set": { "high_fps_effects": "\"off\"" } }
+      ],
+      "defaults": { "high_fps_effects": "\"on\"" }
+    },
+    {
+      "id": "vrr", "label": "Variable refresh rate (VRR)", "group": "Video",
+      "help": "For FreeSync / G-Sync screens with VRR on in the system: each game frame is shown when it is ready, none repeated. Automatic detects it where the system says so (GNOME on Linux); On says it is; Off treats the screen as fixed.",
+      "choices": [
+        { "label": "Automatic", "set": { "vrr": "\"auto\"" } },
+        { "label": "On", "set": { "vrr": "\"on\"" } },
+        { "label": "Off", "set": { "vrr": "\"off\"" } }
+      ],
+      "defaults": { "vrr": "\"auto\"" }
+    },
+    {
+      "id": "start_mode", "label": "Start in", "group": "Video",
+      "help": "Window or full screen when the game starts. Last: as you left it.",
+      "choices": [
+        { "label": "Last", "set": { "start_mode": "\"last\"" } },
+        { "label": "Window", "set": { "start_mode": "\"window\"" } },
+        { "label": "Full screen", "set": { "start_mode": "\"fullscreen\"" } }
+      ],
+      "defaults": { "start_mode": "\"last\"" }
+    },
+    {
+      "id": "refresh", "label": "Full screen rate", "group": "Video",
+      "help": "Native keeps your desktop's rate. The game always runs at the PSP's 59.94 Hz.",
+      "choices": [
+        { "label": "Native", "set": { "refresh": "\"native\"" } },
+        { "label": "Auto", "set": { "refresh": "\"auto\"" } },
+        { "label": "60 Hz", "set": { "refresh": "\"60\"" } },
+        { "label": "120 Hz", "set": { "refresh": "\"120\"" } }
+      ],
+      "defaults": { "refresh": "\"native\"" }
+    },
+    {
+      "id": "bga_smooth", "label": "Background video smoothing", "group": "Video",
+      "help": "Blends the in-song background video, which the game updates every other frame.",
+      "choices": [
+        { "label": "Off", "set": { "bga_smooth": "\"0\"" } },
+        { "label": "Blend frames", "set": { "bga_smooth": "\"blend\"" } }
+      ],
+      "defaults": { "bga_smooth": "\"0\"" }
+    },
+    {
+      "id": "renderer", "label": "Renderer", "group": "Advanced",
+      "help": "Auto uses Vulkan and falls back to the software renderer, which draws at 1x.",
+      "choices": [
+        { "label": "Auto", "set": { "renderer": "\"auto\"" } },
+        { "label": "Vulkan", "set": { "renderer": "\"vulkan\"" } },
+        { "label": "Software", "set": { "renderer": "\"software\"" } }
+      ],
+      "defaults": { "renderer": "\"auto\"" }
+    }
+  ],
+  "folders": {
+    "saves": [{ "path": "{data}/ms/PSP/SAVEDATA" }],
+    "logs": [{ "path": "{data}/logs" }],
+    "crashes": [{ "path": "{data}/crashes" }],
+    "game": [{ "path": "{data}/disc" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Saves", "help": "Your PSP save (SD.BIN).", "open": "saves" },
+    { "id": "logs", "label": "Logs", "help": "The renderer report and diagnostic logs.", "open": "logs" },
+    { "id": "crashes", "label": "Crash reports", "help": "Reports written when the game stops unexpectedly.", "open": "crashes" }
+  ],
+  "exit_codes": {
+    "0": "ok",
+    "2": "The game isn't prepared yet. Set it up again from its page.",
+    "3": "Vulkan didn't start and the renderer is set to Vulkan. Set Renderer to Auto, or see logs/renderer.log."
+  },
+  "system": {
+    "linux": { "glibc": "2.35", "graphics": { "vulkan": "1.0" } },
+    "windows": { "graphics": { "vulkan": "1.0" } }
+  }
+}
