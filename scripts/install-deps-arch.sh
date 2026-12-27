@@ -6,7 +6,7 @@
 #
 # What each package is for:
 #   base-devel        gcc, make, binutils, patch -- the C toolchain
-#   git               submodules + fetching pspdecrypt at build time
+#   git               fetching pspdecrypt at build time
 #   cmake, ninja      building psprecomp, allegrexrecomp and the game
 #   clang             compiling pspdecrypt (its Makefile uses clang)
 #   openssl, zlib     pspdecrypt links libcrypto and libz
@@ -41,6 +41,5 @@ fi
 
 echo
 echo ":: Done. Next:"
-echo "     git submodule update --init --recursive"
 echo "     python3 launcher/es_main.py     # the launcher"
 echo "     python3 launcher/es_main.py --iso /path/to/game.iso --prepare"

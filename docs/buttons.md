@@ -152,7 +152,19 @@ letters are turned by `rot` from the direction of their stored text, so their or
   `djmax_playing()` and the style byte in 2..4), in both the SDL and the XInput paths. The E / R keys are handled in the window layer.
 * Tests (`scripts/check_scripts.sh`; test script masks `0x10000` LT, `0x20000` RT, `0x40000` E, `0x80000` R): in 4.2T with LT / RT hammered and no lane button the
   judge's weight sum (judge `+0x814`) is 206 with `stick` and 6 with `lr` (where the 180 speed steps show LT / RT being L / R); the E / R keys reach 106 and 206; in 4T LT is L whatever the option says (15 speed steps).
+* **Switch diagnostic (`es-debug.log`):** the input trace prints `input[...]: triggers=.. hook=.. stick_moved=.. scene=..` when a trigger is held, and the hook logs its decision whenever it
+  changes: `2t: triggers as stick=1 (option stick=1, scene=3, style=3)` (checked in Ryujinx on both NSPs in 4.2T and 6.2T gameplay: `hook=1` with the default `stick`).
+  A trigger that shows up as `pad=0100`/`pad=0200` in the window trace instead of `triggers=` is being delivered as PSP L / R (shoulder buttons), not as LT / RT.
 
+
+## D-pad for the left side track: `dpad_face` (`EMOTIONALSENSE_DPAD_FACE`, `--dpad-face`)
+
+`off` (default) | `on`. In the REMIX modes (3.2T, 4.2T, 6.2T) each side of the centre highway has a side track ("fader") with three sampler lanes played with Square, Triangle and Circle; the analog stick selects the active track (left / centre / right). With the option on, **only while a .2T song is actually running** (scene 3 with the player flag non-zero: not the load before the chart, not PAUSE / GAME OVER) and **while the effective stick is held left** (`ax < 64`: the physical left stick or LT with `triggers_2t=stick`), the PSP D-pad arrows press the left side track's face buttons instead:
+
+* Left = Square (`0x0080` -> `0x8000`), Up = Triangle (`0x0010` -> `0x1000`), Right = Circle (`0x0020` -> `0x2000`). The three D-pad bits are cleared, so the guest sees exactly the face button; Down is left alone. The right side track (stick right, RT) keeps the face buttons, and the centre lanes (stick centred) keep the normal D-pad (Left / Up / Right as centre lanes).
+* Menus, song select, the pause menu and the game-over screen keep the normal D-pad. Works for the controller and for the keyboard arrows (they are the D-pad). In 4T / 6T songs the option does nothing.
+* `psp_ctrl_set_dpad_face_hook` in `psprecomp/src/hle/misc.c` asks `dpad_as_face_now(ax)` in `game/buttons.c` on every sceCtrl read, after the trigger hook has applied LT / RT to the stick axis. Switch: Options > Controls > "D-pad for the left side track" (Off/On), applied at once and saved to `launcher.json`.
+* Diagnostics (`es-debug.log`): `buttons: D-pad left side track on`, `dpad: left side track=1 (option=1, scene=3, style=3, ax=0, paused=0)` and, with the input trace, `input[...]: dpad 0080 -> left track face 8000 (ax=0)`. Verified in Ryujinx on the NRO in a 4.2T song: LT held (`ax=0`), Left / Up / Right gave `8000` / `1000` / `2000`; with the option off, stick centred or right, the arrows stay D-pad.
 
 ## Keyboard map (round 53) and controller map (0.5.1)
 

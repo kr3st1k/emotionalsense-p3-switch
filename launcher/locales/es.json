@@ -210,6 +210,8 @@
  "options.triggers": "Gatillos en los modos .2T",
  "options.triggers.stick": "Analógico (laterales)",
  "options.triggers.lr": "L/R (velocidad)",
+ "options.dpad": "Cruceta para la pista lateral izquierda",
+ "options.hint_dpad": "En canciones 3.2T, 4.2T y 6.2T, mientras el analógico se mantiene a la izquierda (LT o el analógico izquierdo), la cruceta pulsa Cuadrado, Triángulo y Círculo (Izquierda = Cuadrado, Arriba = Triángulo, Derecha = Círculo). La pista lateral derecha sigue con los botones de acción; los menús y las pistas centrales no cambian.",
  "options.hint_triggers": "En las canciones 3.2T, 4.2T y 6.2T los gatillos izquierdo y derecho tocan las notas laterales como el analógico (el analógico sigue valiendo, y E y R hacen lo mismo en el teclado). L/R: los gatillos son L y R, que cambian la velocidad, como en la versión 0.1. En todo lo demás los gatillos son L y R.",
  "options.confirm.letter": "{btn} confirma",
  "options.hint_confirm_letter": "{east} confirma en las versiones asiáticas y {south} en las occidentales. En el juego solo afecta a los menús, nunca a las teclas del carril.",

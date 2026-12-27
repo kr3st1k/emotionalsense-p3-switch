@@ -127,6 +127,15 @@
       "defaults": { "triggers_2t": "\"stick\"" }
     },
     {
+      "id": "dpad_face", "label": "D-pad for the left side track", "group": "Controls",
+      "help": "On: in 3.2T, 4.2T and 6.2T songs, while the analog stick is held left (LT or the left stick), the D-pad arrows press Square, Triangle and Circle (Left = Square, Up = Triangle, Right = Circle). The right side track keeps the face buttons; the centre lanes and menus are not affected. On the keyboard the arrow keys do the same in a .2T song.",
+      "choices": [
+        { "label": "Off", "set": { "dpad_face": "\"off\"" } },
+        { "label": "On", "set": { "dpad_face": "\"on\"" } }
+      ],
+      "defaults": { "dpad_face": "\"off\"" }
+    },
+    {
       "id": "keys", "label": "Keyboard", "group": "Controls",
       "help": "The keyboard key of each PSP button. 4B plays with Left, Up, Triangle and Circle. Esc, F9, F11, F12 and the mouse cannot be used.",
       "bindings": {

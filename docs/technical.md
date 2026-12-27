@@ -19,14 +19,15 @@ your ISO ──► launcher ──► <data>/disc/PSP_GAME/…      (ISO9660 ext
 | Kit manifest / kit assembly / release guard | [`scripts/make_manifest.py`](../scripts/make_manifest.py), [`make_kit.py`](../scripts/make_kit.py), [`release_guard.py`](../scripts/release_guard.py) |
 | Old whole-game pipeline (development only) | [`launcher/es_pipeline.py`](../launcher/es_pipeline.py), [`es_dev.py`](../launcher/es_dev.py) |
 | Game host (`main`, or `es_game_run` in the Linux library) and the shell that loads it | [`game/host.c`](../game/host.c), [`shell/main.c`](../shell/main.c), [shell](shell.md) |
-| Toolkit (submodule, pinned) | [`psprecomp/`](../psprecomp) |
+| Toolkit (vendored, pinned) | [`psprecomp/`](../psprecomp) |
 | Technical notes | [`docs/`](.): anti-copy, video, audio, unlock table, diagnostics, [high frame rate](high-fps.md), [texture upscale](tex-upscale.md) |
 
 ### What the fork adds
 
-The pinned submodule is our fork of `psprecomp`, and every change lives there
-as a normal commit — there is no separate patch series to apply. `git -C
-psprecomp log 5e2ca44..HEAD` lists them; the groups are:
+The vendored `psprecomp/` is the toolkit plus the Switch port's changes to it
+(GLES renderer, audout audio, Switch input mapping and the controller
+hooks). The changes are ordinary files in this repository; there is no submodule
+to initialise and no separate patch series to apply.
 
 | Group | Why |
 |---|---|

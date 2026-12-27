@@ -35,15 +35,26 @@ endif()
 set(PSPRECOMP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/psprecomp" CACHE PATH "psprecomp source tree")
 if(NOT EXISTS ${PSPRECOMP_DIR}/CMakeLists.txt)
     message(FATAL_ERROR
-        "psprecomp not found at ${PSPRECOMP_DIR}. Run: git submodule update --init --recursive")
+        "psprecomp not found at ${PSPRECOMP_DIR}. It is vendored in this repository; check that the checkout is complete")
 endif()
 
 # DJMAX runs several game threads (audio, streaming, main loop) that wait on
 # each other; it needs the real cooperative scheduler.
 set(PSPRECOMP_REAL_THREADS ON CACHE BOOL "DJMAX needs real guest threads" FORCE)
-set(PSPRECOMP_VULKAN ON CACHE BOOL "Vulkan renderer" FORCE)
-if((UNIX AND NOT APPLE) OR WIN32 OR ANDROID)
-    set(PSPRECOMP_SDL2 ON CACHE BOOL "SDL2 window on Linux, Windows and Android" FORCE)
+option(ES_SOFTWARE_ONLY "Build without the Vulkan renderer (software rasterizer only)" OFF)
+if(ES_SWITCH OR ES_SOFTWARE_ONLY)
+    # Switch homebrew has no Vulkan driver; the software rasterizer is the backend.
+    set(PSPRECOMP_VULKAN OFF CACHE BOOL "Vulkan renderer" FORCE)
+else()
+    set(PSPRECOMP_VULKAN ON CACHE BOOL "Vulkan renderer" FORCE)
+endif()
+if(ES_SWITCH)
+    set(_es_switch ON)
+else()
+    set(_es_switch OFF)
+endif()
+if((UNIX AND NOT APPLE) OR WIN32 OR ANDROID OR _es_switch)
+    set(PSPRECOMP_SDL2 ON CACHE BOOL "SDL2 window on Linux, Windows, Android and Switch" FORCE)
 endif()
 # Round 66: on Linux the game is a library loaded by the shell (shell/main.c), so the runtime inside it is position independent.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT ANDROID)

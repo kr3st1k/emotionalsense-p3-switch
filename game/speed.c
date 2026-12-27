@@ -119,8 +119,8 @@ static void file_save(void)
     int bad = fflush(f) != 0;
     bad |= fclose(f) != 0;
     if (bad) { remove(tmp); return; }
-#ifdef _WIN32
-    remove(g_path);          /* rename() does not replace on Windows */
+#if defined(_WIN32) || defined(__SWITCH__)
+    remove(g_path);          /* rename() does not replace on Windows or the Switch SD card */
 #endif
     if (rename(tmp, g_path) != 0) { psp_log("speed: cannot replace %s\n", g_path); remove(tmp); }
 }

@@ -3,8 +3,8 @@
 #define ES_OPT_TEXT_H
 
 #define ES_OPT_LANGS 5
-#define ES_OPT_N 31
-#define ES_OPT_NSTR 164
+#define ES_OPT_N 32
+#define ES_OPT_NSTR 165
 #define ES_OPT_MAXV 10
 #define ES_OPT_TITLE 0       /* string ids */
 #define ES_OPT_NOTE 1
@@ -64,7 +64,7 @@
 #define ES_OPT_K_NUM 5          /* a number: str[] is {min, max, step}, no value list; the default is 0 */
 #define ES_OPT_NTABS 6         /* the launcher's OPTION_TABS: names in es_opt_tab_str; each option has its tab and its place in it */
 #define ES_OPT_KB_TAB 3        /* the tab and the place of the "Keyboard" row (the launcher's "keymap") */
-#define ES_OPT_KB_POS 3
+#define ES_OPT_KB_POS 4
 
 typedef struct { int w, h; const unsigned char *a; } es_opt_mask;     /* w x h pixels, 4 bits each, packed */
 

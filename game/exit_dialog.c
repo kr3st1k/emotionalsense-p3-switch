@@ -168,7 +168,9 @@ static int pick_lang(void) { return pick_lang_from(1); }
  * value, SELECT, the cancel button or Esc close. Each change is written to <root>/launcher.json at once (the launcher
  * sees it) and applied if the option is live; the others show a note that they need a restart. The game reads
  * nothing while it is open, like the exit dialog. */
-extern int djmax_button_style;           /* buttons.c: the one live option so far (docs/options-dialog.md) */
+extern int djmax_button_style;           /* buttons.c: live options (docs/options-dialog.md) */
+extern int djmax_triggers_stick;         /* buttons.c: 1 stick (default), 0 lr; read by the trigger hook on every sceCtrl read */
+extern int djmax_dpad_face;              /* buttons.c: 1 = in a .2T song with the stick left, D-pad = left side track buttons */
 
 static atomic_int g_opt_open;
 static int g_opt_row, g_opt_top;         /* selected row; first visible row (indexes into g_vis) */
@@ -233,6 +235,21 @@ static int opt_hidden(int o, int i) {
 
 /* the rows of tab t, in the launcher's order (the generator gives each option its place in OPTION_TABS; "Keyboard" has one too,
  * "Controller" comes right after it) */
+#ifdef __SWITCH__
+/* Options that only steer the desktop/Android host or a renderer the Switch build
+ * does not have (Vulkan-only effects, window scaling, texture pack, ...): they are
+ * left out of the menu so every row shown here does something on the console. */
+static int opt_switch_hidden(const char *key) {
+    static const char *const keys[] = {
+        "start_mode", "scale", "present_filter", "aa", "high_fps", "high_fps_effects", "vrr",
+        "bga_smooth", "refresh", "renderer", "audio_buf", "texpack", "texpack_model", "texpack_auto",
+        "tex_upscale", "button_style", "app_update_check", NULL
+    };
+    for (int i = 0; keys[i]; i++) if (!strcmp(key, keys[i])) return 1;
+    return 0;
+}
+#endif
+
 static int opt_tab_rows(int t, int *out) {
     int n = 0, pos[ES_OPT_N + 2];
     for (int o = -2; o < ES_OPT_N; o++) {
@@ -241,6 +258,10 @@ static int opt_tab_rows(int t, int *out) {
         if (tab != t) continue;
 #ifdef __ANDROID__
         if (o >= 0 && es_opt_defs[o].android_n < 0) continue;
+#endif
+#ifdef __SWITCH__
+        if (o == -1) continue;                       /* no keyboard on the console: the Controller row stays */
+        if (o >= 0 && opt_switch_hidden(es_opt_defs[o].key)) continue;
 #endif
         int i = n++;
         for (; i > 0 && pos[i - 1] > p; i--) { out[i] = out[i - 1]; pos[i] = pos[i - 1]; }
@@ -393,6 +414,13 @@ static void kb_apply(const char *name) {
 static void cap_start(void) { g_kb_cap = 600; g_kb_msg = 0; if (g_kb == 2) psp_window_pad_capture(1); else psp_window_capture(1); }
 static void cap_end(void) { psp_window_capture(0); psp_window_pad_capture(0); g_kb_cap = 0; g_kb_wait = 1; }
 
+/* live options: the generated table marks button_style live; triggers_2t is read
+ * through the trigger hook on every sceCtrl read, so it is applied at once too
+ * (no restart needed on the Switch, where there is no shell to restart the game) */
+static int opt_is_live(const es_opt_def *d) {
+    return d->live == 1 || !strcmp(d->key, "triggers_2t");
+}
+
 /* writes the value of option o to launcher.json (a boolean as a boolean) and applies it when it is live */
 static void opt_set(int o, int i) {
     const es_opt_def *d = &es_opt_defs[o];
@@ -407,20 +435,22 @@ static void opt_set(int o, int i) {
     }
     if (g_root[0]) w = d->kind == ES_OPT_K_BOOL ? es_json_set_raw(g_root, d->key, d->val[i]) : es_json_set(g_root, d->key, d->val[i]);
     if (d->live == 1 && !strcmp(d->key, "button_style")) djmax_button_style = i;      /* index = BS_* */
+    if (!strcmp(d->key, "triggers_2t")) djmax_triggers_stick = !strcmp(d->val[i], "stick");
+    if (!strcmp(d->key, "dpad_face")) djmax_dpad_face = !strcmp(d->val[i], "on");
     if (d->kind == ES_OPT_K_LANG) g_lang = i == 0 ? pick_lang_from(0) : i - 1;         /* "auto" is the system's; the others are in LANGS order */
-    psp_log("options: %s = %s (%s, %s)\n", d->key, d->val[i], d->live == 1 ? "live" : d->live == 2 ? "launcher only" : "after a restart",
+    psp_log("options: %s = %s (%s, %s)\n", d->key, d->val[i], d->live == 2 ? "launcher only" : opt_is_live(d) ? "live" : "after a restart",
             w == 0 ? "saved" : "not saved");
 }
 
 /* a restart-only option differs from what the game runs with, and something can restart it (the shell, or the launcher that waits) */
 static int restart_pending(void) {
     if (!es_shell_mode && !g_launcher_row) return 0;
-    for (int o = 0; o < ES_OPT_N; o++) if (es_opt_defs[o].live == 0 && es_opt_defs[o].kind != ES_OPT_K_ACT && g_val[o] != g_run[o]) return 1;
+    for (int o = 0; o < ES_OPT_N; o++) if (!opt_is_live(&es_opt_defs[o]) && es_opt_defs[o].live != 2 && es_opt_defs[o].kind != ES_OPT_K_ACT && g_val[o] != g_run[o]) return 1;
     return 0;
 }
 
 static void restart_undo(void) {
-    for (int o = 0; o < ES_OPT_N; o++) if (es_opt_defs[o].live == 0 && es_opt_defs[o].kind != ES_OPT_K_ACT && g_val[o] != g_run[o]) opt_set(o, g_run[o]);
+    for (int o = 0; o < ES_OPT_N; o++) if (!opt_is_live(&es_opt_defs[o]) && es_opt_defs[o].live != 2 && es_opt_defs[o].kind != ES_OPT_K_ACT && g_val[o] != g_run[o]) opt_set(o, g_run[o]);
 }
 
 static void opt_change(int row, int dir) {
@@ -977,7 +1007,7 @@ static void draw_options(uint32_t *px, int w, int h) {
         const es_opt_def *d = &es_opt_defs[g_vis[g_opt_row]];
         const int hint = d->kind == ES_OPT_K_PACK && g_pack_msg > 0 ? ES_OPT_TEXPACK_HINT       /* tried to turn on a pack that is not built */
                        : !strcmp(d->key, "texpack_model") ? ES_OPT_MODEL_HINT                  /* the pack is rebuilt in the launcher */
-                       : d->live == 0 ? ES_OPT_NOTE : -1;
+                       : d->live == 0 && !opt_is_live(d) ? ES_OPT_NOTE : -1;
         if (hint >= 0) draw_text(px, w, h, opt_text(hint), pcx, top + ph - 17.0f * S, s, 0xFFC040, 1.0f);
     }
 }

@@ -13,6 +13,29 @@ release notes on GitHub. The technical list under `###` headings stays here.
 
 ## [Unreleased]
 
+### Nintendo Switch port
+
+- **Native Nintendo Switch homebrew**: an `.nro` for hbmenu and installable
+  `.nsp` titles (small NSP with the data on the SD card, full NSP with the data
+  in the title's RomFS; title id `0100d1a0b3c00000`).
+- **GLES ES3 renderer** for the Switch (there is no Vulkan), drawing into a
+  480×272 framebuffer and presenting from the GL thread at 60 fps.
+- **Audio through `audout`** (48 kHz sink): BGM, keysounds and sound effects.
+- **In-game Options menu** (SELECT on the title): shows only the Switch options
+  and saves them to `launcher.json`; `Triggers in .2T modes`, `D-pad for the
+  left side track` and `Button symbols` apply live.
+- **Triggers in .2T modes**: ZL / ZR push the analog stick left / right (the
+  side notes) in 3.2T / 4.2T / 6.2T songs, or act as L / R with the option.
+- **D-pad for the left side track**: with the stick held left in a .2T song,
+  the D-pad arrows press Square / Triangle / Circle for the left side track.
+- **Anti-copy UMD timing check** passes; the real UMD latency is emulated.
+- **Diagnostics**: `sdmc:/switch/es-debug` writes `sdmc:/switch/es-debug.log`
+  with a build stamp, input trace, live option decisions and the UMD verdict.
+- **Ryujinx-tested** NRO and NSP builds, keyboard input and gameplay routes.
+- `psprecomp` is vendored in this repository (no submodule).
+
+Upstream 0.6.0 is not merged yet.
+
 ## [0.5.0] - 2026-12-23
 
 - **New: you can now change the controller buttons**, in the game (Options, "Controller") and in the launcher ("Controller"). The button symbols on screen follow your choice.

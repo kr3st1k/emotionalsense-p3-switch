@@ -144,7 +144,10 @@ static int json_put(const char *root, const char *key, const char *value, int ra
         for (int i = 0; i < n; i++) fprintf(f, " %s: %s%s\n", pr[i].k, pr[i].v, i + 1 < n ? "," : "");
         fputs("}", f);
         if (fclose(f) == 0) {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__SWITCH__)
+            /* Windows and the Switch SD card's FAT layer do not replace an existing
+             * file on rename; the launcher.json already there would make every
+             * later option change fail to save. */
             remove(path);
 #endif
             rc = rename(tmp, path) == 0 ? 0 : -1;

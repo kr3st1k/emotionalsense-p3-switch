@@ -114,7 +114,7 @@ OPTION_TABS = (
                "bga_smooth", "renderer")),
     ("audio", ("audio_output", "audio_buf", "audio_offset", "video_offset", "calibrate")),
     ("textures", ("texpack", "texpack_model", "texpack_auto", "tex_upscale")),
-    ("controls", ("confirm", "button_style", "triggers_2t", "keymap", "padmap", "key_trim")),
+    ("controls", ("confirm", "button_style", "triggers_2t", "dpad_face", "keymap", "padmap", "key_trim")),
     ("rules", ("speed", "score", "fever", "unlock", "unlock_items")),
     ("general", ("language", "app_update_check", "restore")),
 )
@@ -524,6 +524,7 @@ class Ui:
             ("keymap", t("options.keyboard"), self.keymap_summary()),
             ("padmap", t("options.controller"), self.padmap_summary()),
             ("triggers_2t", t("options.triggers"), t("options.triggers." + str(c.get("triggers_2t", "stick")))),
+            ("dpad_face", t("options.dpad"), t("options." + str(c.get("dpad_face", "off")))),
             ("bga_smooth", t("options.bga"), t("options.bga." + str(c.get("bga_smooth", "0")))),
             ("renderer", t("options.renderer"), t("options.auto") if c["renderer"] == "auto" else c["renderer"]),
             ("app_update_check", t("options.app_update"), t("options." + str(c.get("app_update_check", "on")))),
@@ -698,6 +699,7 @@ class Ui:
                 else t("options.hint_fever", fever_btn=self.button_name("cross")) if key == "fever"
                 else t("options.hint_buttons") if key == "button_style"
                 else t("options.hint_triggers") if key == "triggers_2t"
+                else t("options.hint_dpad") if key == "dpad_face"
                 else t("options.hint_audio_output") if key == "audio_output"
                 else t("options.hint_audio_buf") if key == "audio_buf"
                 else t("options.hint_score") if key == "score"
@@ -1059,6 +1061,8 @@ class Ui:
             c[key] = cyc(list(self.es_main.AUDIO_BUF_VALUES), str(c.get(key, "auto")))
         elif key == "triggers_2t":
             c["triggers_2t"] = cyc(list(self.es_main.TRIGGERS_2T_VALUES), str(c.get("triggers_2t", "stick")))
+        elif key == "dpad_face":
+            c["dpad_face"] = cyc(list(self.es_main.DPAD_FACE_VALUES), str(c.get("dpad_face", "off")))
         elif key == "start_mode":
             c["start_mode"] = cyc(list(self.es_main.START_MODE_VALUES), str(c.get("start_mode", "last")))
         elif key == "present_filter":

@@ -101,6 +101,7 @@ def lit(s):
 # 5 a number: the list is (min, max, step), kept in str[]; the default is 0
 K_VAL, K_BOOL, K_LANG, K_PACK, K_ACT, K_NUM = range(6)
 ONOFF = [("on", loc("options.on")), ("off", loc("options.off"))]
+OFFON = [("off", loc("options.off")), ("on", loc("options.on"))]
 LANG_VALS = [("auto", loc("options.auto"))] + [(c, lit(es_i18n.NAMES[c])) for c in LANGS]
 # key (launcher.json), label key, [(value, text source)], live ("1" when applied at once, 2 when only the launcher uses it), android value count (0: all, -1: not on Android), kind
 # The first value of each option is the launcher's default (es_main.CONFIG_DEFAULTS; tests/test_options_parity.py checks it)
@@ -108,6 +109,7 @@ OPTS = [
     ("button_style", "options.buttons", [("auto", loc("options.buttons.auto")), ("playstation", lit("PlayStation")), ("xbox", lit("Xbox")),
                                          ("steamdeck", lit("Steam Deck")), ("switch", lit("Switch"))], 1, 0, 0),
     ("triggers_2t", "options.triggers", [("stick", loc("options.triggers.stick")), ("lr", loc("options.triggers.lr"))], 0, 0, 0),
+    ("dpad_face", "options.dpad", OFFON, 1, 0, 0),
     ("fever", "options.fever", [("respect", loc("options.fever.respect")), ("original", loc("options.fever.original"))], 0, 0, 0),
     ("score", "options.score", [("respect", loc("options.score.respect")), ("original", loc("options.score.original"))], 0, 0, 0),
     ("speed", "options.speed", [("respect", loc("options.speed.respect")), ("original", loc("options.speed.original"))], 0, 0, 0),

@@ -17,6 +17,10 @@ if(ANDROID)
     if(NOT FFMPEG_INCLUDE_DIRS OR NOT FFMPEG_LIBRARIES)
         message(FATAL_ERROR "On Android, FFMPEG_INCLUDE_DIRS and FFMPEG_LIBRARIES must be set")
     endif()
+elseif(ES_SWITCH)
+    # devkitPro's switch-ffmpeg package; explicit paths so no pkg-config shim is needed on Windows hosts.
+    set(FFMPEG_INCLUDE_DIRS "${DEVKITPRO}/portlibs/switch/include")
+    set(FFMPEG_LIBRARIES avcodec dav1d swresample avutil z)
 else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET libavcodec libavutil)
@@ -53,7 +57,11 @@ endif()
 add_dependencies(emotionalsense version_header)
 target_include_directories(emotionalsense PRIVATE ${EMOTIONALSENSE_GEN_DIR}
                                                 ${PROJECT_BINARY_DIR}/generated)
-if(ANDROID)
+if(ES_SWITCH)
+    target_include_directories(emotionalsense PRIVATE ${FFMPEG_INCLUDE_DIRS})
+    target_link_directories(emotionalsense PRIVATE "${DEVKITPRO}/portlibs/switch/lib")
+    target_link_libraries(emotionalsense PRIVATE psprecomp ${FFMPEG_LIBRARIES} bz2 m pthread nx)
+elseif(ANDROID)
     target_include_directories(emotionalsense PRIVATE ${FFMPEG_INCLUDE_DIRS})
     target_link_libraries(emotionalsense PRIVATE psprecomp ${FFMPEG_LIBRARIES})
 else()
@@ -87,8 +95,10 @@ target_include_directories(emotionalsense PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # guest_patches.c replaces a recompiled function; the only caller is in another
 # translation unit, so the linker can redirect it and build/gen stays pristine.
 if(NOT MSVC)
-    target_link_options(emotionalsense PRIVATE ${_es_wraps}
-        -Wl,--build-id=sha1)
+    target_link_options(emotionalsense PRIVATE ${_es_wraps})
+    if(NOT ES_SWITCH)
+        target_link_options(emotionalsense PRIVATE -Wl,--build-id=sha1)
+    endif()
 endif()
 if(ANDROID)
     install(TARGETS emotionalsense LIBRARY DESTINATION lib)
@@ -102,4 +112,18 @@ endif()
 option(EMOTIONALSENSE_TRACE "Build the generated code with PSPRECOMP_TRACE" OFF)
 if(EMOTIONALSENSE_TRACE)
     target_compile_definitions(emotionalsense PRIVATE PSPRECOMP_TRACE=1)
+endif()
+
+# Nintendo Switch homebrew package: NACP metadata + 256x256 JPEG icon -> .nro
+if(ES_SWITCH)
+    find_program(NX_NACPTOOL NAMES nacptool nacptool.exe HINTS "${DEVKITPRO}/tools/bin" REQUIRED)
+    find_program(NX_ELF2NRO NAMES elf2nro elf2nro.exe HINTS "${DEVKITPRO}/tools/bin" REQUIRED)
+    set(_es_nacp "${CMAKE_CURRENT_BINARY_DIR}/EmotionalSense-P3.nacp")
+    set(_es_icon "${PROJECT_SOURCE_DIR}/switch/icon.jpg")
+    add_custom_command(TARGET emotionalsense POST_BUILD
+        COMMAND "${NX_NACPTOOL}" --create "EmotionalSense-P3" "burnermanx / Switch port" "${PROJECT_VERSION}" "${_es_nacp}"
+        COMMAND "${NX_ELF2NRO}" "$<TARGET_FILE:emotionalsense>" "${CMAKE_CURRENT_BINARY_DIR}/EmotionalSense-P3.nro"
+                "--nacp=${_es_nacp}" "--icon=${_es_icon}"
+        COMMENT "Packing EmotionalSense-P3.nro"
+        VERBATIM)
 endif()

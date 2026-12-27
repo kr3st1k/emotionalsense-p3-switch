@@ -102,6 +102,7 @@ EMOTIONALSENSE_SYNC_LOG=1 ./EmotionalSense-P3-0.4.1-linux-x86_64.AppImage --run
 | `EMOTIONALSENSE_SPEED` / `--speed` | `respect` (default) or `original` | see `speed.md` |
 | `EMOTIONALSENSE_BUTTONS` / `--buttons` | `auto` (default), `playstation`, `xbox`, `steamdeck`, `switch` | see `buttons.md` |
 | `EMOTIONALSENSE_TRIGGERS_2T` / `--triggers-2t` | `stick` (default) or `lr` | see `buttons.md` |
+| `EMOTIONALSENSE_DPAD_FACE` / `--dpad-face` | `off` (default) or `on` | in a .2T song with the stick held left, the D-pad arrows press the left side track's Square / Triangle / Circle; see `buttons.md` |
 | `EMOTIONALSENSE_KEYMAP` / `--keymap` | `cross=z,circle=x,...` (what differs from the default) | keyboard keys per PSP action; see `buttons.md` |
 | `EMOTIONALSENSE_TEST_CAPTURE_KEY` | a key name (`k`) | test only: presses that key once when the host starts waiting for one (the options dialog's keyboard list) |
 | `EMOTIONALSENSE_APP_UPDATE_CHECK` / `--app-update-check`, `--check-update`, `EMOTIONALSENSE_APP_UPDATE_URL` | `on` (default) or `off`; prints current / available; a test URL for the release JSON | see `app-update.md` |

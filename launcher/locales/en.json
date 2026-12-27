@@ -210,6 +210,8 @@
  "options.triggers": "Triggers in .2T modes",
  "options.triggers.stick": "Analog (side notes)",
  "options.triggers.lr": "L/R (speed)",
+ "options.dpad": "D-pad for the left side track",
+ "options.hint_dpad": "In 3.2T, 4.2T and 6.2T songs, while the analog stick is held left (LT or the left stick), the D-pad arrows press Square, Triangle and Circle (Left = Square, Up = Triangle, Right = Circle). The right side track keeps the face buttons; menus and the centre lanes are not affected.",
  "options.hint_triggers": "In 3.2T, 4.2T and 6.2T songs the left and right triggers play the side notes like the analog stick (the stick still works, and E and R do the same on the keyboard). L/R: the triggers are L and R, which change the speed, as in version 0.1. Everywhere else the triggers are L and R.",
  "options.confirm.letter": "{btn} confirms",
  "options.hint_confirm_letter": "{east} confirms in the Asian versions, {south} in the Western ones. In-game it only applies to menus, never to the lanes.",

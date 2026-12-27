@@ -55,6 +55,7 @@ CONFIG_DEFAULTS = {
     "speed": "respect",       # speed system: respect (Auto Velocity, steps of 0.1, 1.0x-7.0x) or original (PSP, 0.5x-7.0x)
     "button_style": "auto",   # button symbols: auto (follows the controller), playstation, xbox, steamdeck, switch
     "triggers_2t": "stick",   # LT/RT in 3.2T, 4.2T and 6.2T songs: stick (the side notes) or lr (L/R, the speed)
+    "dpad_face": "off",       # during a song the D-pad arrows also press the face buttons: off or on
     "keymap": "",             # keyboard keys that differ from the default, "cross=z,circle=x" (es_keymap; "" = the default)
     "padmap": "",             # the same for the controller ("cross=B,..."); the game reads both from launcher.json
     "start_mode": "last",     # start in: last (remembered by the game), window, fullscreen (borderless)
@@ -75,6 +76,7 @@ SCORE_VALUES = ("respect", "original")
 SPEED_VALUES = ("respect", "original")
 BUTTON_STYLE_VALUES = ("auto", "playstation", "xbox", "steamdeck", "switch")
 TRIGGERS_2T_VALUES = ("stick", "lr")
+DPAD_FACE_VALUES = ("off", "on")
 APP_UPDATE_VALUES = ("on", "off")
 START_MODE_VALUES = ("last", "window", "fullscreen")
 BGA_VALUES = ("0", "blend")
@@ -399,6 +401,8 @@ def game_command(exe: Path, data: Path, cfg: dict, extra=(), confirm: str = "", 
     env["EMOTIONALSENSE_BUTTONS"] = style if style in BUTTON_STYLE_VALUES else "auto"
     trig = cfg.get("triggers_2t", "stick")
     env["EMOTIONALSENSE_TRIGGERS_2T"] = trig if trig in TRIGGERS_2T_VALUES else "stick"
+    dpad = str(cfg.get("dpad_face", "off"))
+    env["EMOTIONALSENSE_DPAD_FACE"] = dpad if dpad in DPAD_FACE_VALUES else "off"
     keymap = es_keymap.normalize(str(cfg.get("keymap", "") or ""))
     if keymap:
         env["EMOTIONALSENSE_KEYMAP"] = keymap

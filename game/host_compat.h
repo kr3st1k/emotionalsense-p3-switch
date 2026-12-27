@@ -35,6 +35,26 @@ static void host_stdio_init(void) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
 }
+#elif defined(__SWITCH__)
+#  include <sys/stat.h>
+#  include <time.h>
+#  include <errno.h>
+
+static void host_mkdir(const char *p) { if (mkdir(p, 0755) != 0 && errno == ENOENT) { /* parent missing: nothing to do */ } }
+
+static double host_monotonic_seconds(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + ts.tv_nsec / 1e9;
+}
+
+/* Portable homebrew layout on the SD card: sdmc:/switch/EmotionalSense-P3-data. */
+static void host_default_data_dir(char *out, size_t cap) {
+    snprintf(out, cap, "sdmc:/switch/EmotionalSense-P3-data");
+}
+
+static void host_exit_now(int code) { _Exit(code); }
+static void host_stdio_init(void) { }
 #else
 #  include <sys/stat.h>
 #  include <time.h>

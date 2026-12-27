@@ -38,6 +38,11 @@
 #include <sys/stat.h>
 #include <time.h>
 
+#if defined(__SWITCH__)
+#include <switch.h>
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 #if defined(__ANDROID__) && defined(PSPRECOMP_SDL2)
 #  include <SDL_main.h>
 #  include <SDL_system.h>
@@ -170,6 +175,7 @@ void djmax_speed_tick(void);      /* speed.c */
 void djmax_hfps_init(void);       /* hfps.c */
 extern int djmax_button_style;    /* buttons.c: 0 auto, 1 playstation, 2 xbox, 3 steamdeck, 4 switch */
 extern int djmax_triggers_stick;
+extern int djmax_dpad_face;
 void djmax_buttons_init(void);
 void djmax_buttons_tick(void);
 void djmax_speed_flush(void);
@@ -315,6 +321,11 @@ static int es_auto_confirm_cross(char *why, size_t n) {
     unsigned prim = PRIMARYLANGID(id);
     snprintf(why, n, "langid 0x%04x", (unsigned)id);
     return !(prim == LANG_JAPANESE || prim == LANG_KOREAN);
+#elif defined(__SWITCH__)
+    u64 lang = 0;
+    if (R_SUCCEEDED(setInitialize()) && R_SUCCEEDED(setGetSystemLanguage(&lang))) setExit();
+    snprintf(why, n, "switch system language %llu", (unsigned long long)lang);
+    return !(lang == SetLanguage_JA || lang == SetLanguage_KO);
 #else
     const char *v = NULL;
     static const char *const names[] = { "LC_ALL", "LC_MESSAGES", "LANG" };
@@ -566,21 +577,22 @@ int es_game_run(es_shell_api *shell, int argc, char **argv) { return es_run(shel
 int main(int argc, char **argv) { return es_run(NULL, argc, argv); }
 #endif
 
-#ifdef ES_SHELL_LIB
+#if defined(ES_SHELL_LIB) || defined(__SWITCH__)
 static int is_dir(const char *p) {
     struct stat st;
     return stat(p, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
 /* A restart inside the shell: the options the in-game menu can change (launcher.json) win over what the shell was started with, so
- * what was changed before "Restart the game" is what the new run uses (precedence of a first run: CLI > env > launcher.json). */
+ * what was changed before "Restart the game" is what the new run uses (precedence of a first run: CLI > env > launcher.json).
+ * On Switch there is no shell to restart the game: launcher.json is read at every launch (after arg parsing) instead. */
 static const char *json_opt(const char *root, const char *key, char slot[][96], int *n) {
     if (*n >= 32 || !es_json_get(root, key, slot[*n], 96)) return NULL;
     return slot[(*n)++];
 }
 
 static void restart_options(const char *root, const char **fever, const char **score_mode, const char **speed_mode, const char **buttons_mode,
-                            const char **trig_mode, const char **keymap, const char **confirm, const char **fullscreen, const char **renderer,
+                            const char **trig_mode, const char **dpad_face, const char **keymap, const char **confirm, const char **fullscreen, const char **renderer,
                             const char **scale_str, int *internal_scale, int *native, const char **present_filter, const char **aa_opt,
                             const char **high_fps, const char **hf_effects, const char **vrr_opt, const char **tex_upscale, int *unlock,
                             const char **audio_offset, const char **video_offset, const char **audio_output, const char **audio_buf) {
@@ -590,12 +602,11 @@ static void restart_options(const char *root, const char **fever, const char **s
     if ((v = json_opt(root, "fever", slot, &n))) *fever = v;
     if ((v = json_opt(root, "score", slot, &n))) *score_mode = v;
     if ((v = json_opt(root, "speed", slot, &n))) *speed_mode = v;
+#ifndef __SWITCH__
+    /* Options the Switch build hides in the menu: the backend options are PC/Android
+     * only, and a launcher.json copied from another device must not switch the Switch
+     * to a renderer it lacks or to a size/rate it cannot use. */
     if ((v = json_opt(root, "button_style", slot, &n))) *buttons_mode = v;
-    if ((v = json_opt(root, "triggers_2t", slot, &n))) *trig_mode = v;
-    {   char have[8];    /* launcher.json has the map (the in-game list may have changed it): it wins over what the shell was started with */
-        if (es_json_get(root, "keymap", have, sizeof have)) *keymap = NULL;
-    }
-    if ((v = json_opt(root, "confirm", slot, &n))) *confirm = v;
     if ((v = json_opt(root, "start_mode", slot, &n))) *fullscreen = !strcmp(v, "window") ? "0" : !strcmp(v, "fullscreen") ? "1" : "auto";
     if ((v = json_opt(root, "renderer", slot, &n))) *renderer = !strcmp(v, "auto") ? NULL : v;
     if ((v = json_opt(root, "scale", slot, &n))) { *scale_str = v; *internal_scale = !strcmp(v, "auto") ? 0 : atoi(v); *native = !strcmp(v, "native"); }
@@ -605,17 +616,25 @@ static void restart_options(const char *root, const char **fever, const char **s
     if ((v = json_opt(root, "high_fps_effects", slot, &n))) *hf_effects = v;
     if ((v = json_opt(root, "vrr", slot, &n))) *vrr_opt = v;
     if ((v = json_opt(root, "tex_upscale", slot, &n))) *tex_upscale = v;
+    if ((v = json_opt(root, "audio_buf", slot, &n))) *audio_buf = v;
+#endif
+    if ((v = json_opt(root, "triggers_2t", slot, &n))) *trig_mode = v;
+    if ((v = json_opt(root, "dpad_face", slot, &n))) *dpad_face = v;
+    {   char have[8];    /* launcher.json has the map (the in-game list may have changed it): it wins over what the shell was started with */
+        if (es_json_get(root, "keymap", have, sizeof have)) *keymap = NULL;
+    }
+    if ((v = json_opt(root, "confirm", slot, &n))) *confirm = v;
     if ((v = json_opt(root, "unlock", slot, &n))) *unlock = strcmp(v, "false") != 0;
     if ((v = json_opt(root, "audio_offset", slot, &n))) *audio_offset = v;
     if ((v = json_opt(root, "video_offset", slot, &n))) *video_offset = v;
     if ((v = json_opt(root, "audio_output", slot, &n))) *audio_output = v;
-    if ((v = json_opt(root, "audio_buf", slot, &n))) *audio_buf = v;
     /* what the launcher passes in the environment */
     if ((v = json_opt(root, "unlock_items", slot, &n))) setenv("EMOTIONALSENSE_UNLOCK_ITEMS", strcmp(v, "false") ? "1" : "0", 1);
-    if ((v = json_opt(root, "bga_smooth", slot, &n))) setenv("EMOTIONALSENSE_BGA_SMOOTH", !strcmp(v, "blend") ? "blend" : "0", 1);
     if ((v = json_opt(root, "key_trim", slot, &n))) { if (!strcmp(v, "default")) unsetenv("EMOTIONALSENSE_KEY_TRIM"); else setenv("EMOTIONALSENSE_KEY_TRIM", v, 1); }
-    if ((v = json_opt(root, "refresh", slot, &n))) { if (!strcmp(v, "native")) unsetenv("EMOTIONALSENSE_REFRESH"); else setenv("EMOTIONALSENSE_REFRESH", v, 1); }
     if ((v = json_opt(root, "language", slot, &n))) { if (!strcmp(v, "auto")) unsetenv("EMOTIONALSENSE_LANG"); else setenv("EMOTIONALSENSE_LANG", v, 1); }
+#ifndef __SWITCH__
+    if ((v = json_opt(root, "bga_smooth", slot, &n))) setenv("EMOTIONALSENSE_BGA_SMOOTH", !strcmp(v, "blend") ? "blend" : "0", 1);
+    if ((v = json_opt(root, "refresh", slot, &n))) { if (!strcmp(v, "native")) unsetenv("EMOTIONALSENSE_REFRESH"); else setenv("EMOTIONALSENSE_REFRESH", v, 1); }
     {   /* the AI texture pack (es_texpack.pack_env): a folder chosen by hand wins; else the pack when on and built; else switched off */
         char hand[96], pk[1200], mk[1300];
         snprintf(pk, sizeof pk, "%s/textures", root);
@@ -634,15 +653,53 @@ static void restart_options(const char *root, const char **fever, const char **s
             if (is_dir(pk)) setenv("EMOTIONALSENSE_TEX_PACK", off, 1); else unsetenv("EMOTIONALSENSE_TEX_PACK");
         }
     }
+#endif
 }
 
 #endif
 
 static int es_run(es_shell_api *shell, int argc, char **argv) {
     static char data[1024], elf[1200], ms[1200];
+    int data_from_romfs = 0;         /* disc and module come from the program's RomFS (installed title NSP) */
     if (shell) shell->start_s = host_monotonic_seconds();
     es_shell_mode = shell && shell->can_restart;
     host_stdio_init();
+#ifdef __SWITCH__
+    /* Full-screen game: keep the console awake and allow the capture button. */
+    appletSetAutoSleepDisabled(true);
+    appletSetScreenShotPermission(AppletScreenShotPermission_Enable);
+    {
+        /* Diagnostic aid: if sdmc:/switch/es-debug exists, send all diagnostic output to
+         * sdmc:/switch/es-debug.log (and turn psp_log on) so it can be read off the SD card. */
+        FILE *flag = fopen("sdmc:/switch/es-debug", "rb");
+        if (flag) {
+            fclose(flag);
+            /* One descriptor shared by stdout and stderr: two fopen("a") streams
+             * used to overwrite each other's lines when the game wrote fast. */
+            int fd = open("sdmc:/switch/es-debug.log", O_WRONLY | O_CREAT | O_TRUNC, 0666);
+            if (fd >= 0) {
+                dup2(fd, 1);
+                dup2(fd, 2);
+                if (fd > 2) close(fd);
+                setvbuf(stdout, NULL, _IOLBF, 0);
+                setvbuf(stderr, NULL, _IONBF, 0);
+                /* The frame rate trace (one line per guest second) and the input trace
+                 * (every change of the pressed buttons) are what a report from a console
+                 * usually needs; both are cheap. */
+                psp_log_enable(1);
+                setenv("EMOTIONALSENSE_TRACE_INPUT", "1", 1);
+                setenv("EMOTIONALSENSE_TRACE_FPS", "1", 1);
+                setenv("EMOTIONALSENSE_TRACE_UMD", "1", 1);
+            }
+        }
+    }
+    psp_out("build: EmotionalSense-P3 %s (%s %s)\n", EMOTIONALSENSE_VERSION_FULL, __DATE__, __TIME__);
+    if (!getenv("EMOTIONALSENSE_DATA")) {
+        /* make the portable data folder on the SD card if this is a first run */
+        host_mkdir("sdmc:/switch");
+        host_mkdir("sdmc:/switch/EmotionalSense-P3-data");
+    }
+#endif
     const char *capture_path = NULL;
     int verbose_flag = 0;
     const char *renderer = getenv("EMOTIONALSENSE_RENDERER");
@@ -677,6 +734,8 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
     const char *buttons_mode = getenv("EMOTIONALSENSE_BUTTONS");
     /* EMOTIONALSENSE_TRIGGERS_2T / --triggers-2t: stick (default) | lr. */
     const char *trig_mode = getenv("EMOTIONALSENSE_TRIGGERS_2T");
+    /* EMOTIONALSENSE_DPAD_FACE / --dpad-face: off (default) | on (in a .2T song with the stick left, the D-pad arrows press the left side track buttons). */
+    const char *dpad_face = getenv("EMOTIONALSENSE_DPAD_FACE");
     /* EMOTIONALSENSE_KEYMAP / --keymap "cross=z,circle=x": the keyboard keys that differ from the default (docs/buttons.md). */
     const char *keymap = getenv("EMOTIONALSENSE_KEYMAP");
     const char *confirm = getenv("EMOTIONALSENSE_CONFIRM");   /* NULL/""/"auto" -> follow the system language */
@@ -720,6 +779,7 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
         else if (!strcmp(argv[i], "--speed") && i + 1 < argc)    speed_mode = argv[++i];
         else if (!strcmp(argv[i], "--buttons") && i + 1 < argc)  buttons_mode = argv[++i];
         else if (!strcmp(argv[i], "--triggers-2t") && i + 1 < argc) trig_mode = argv[++i];
+        else if (!strcmp(argv[i], "--dpad-face") && i + 1 < argc) dpad_face = argv[++i];
         else if (!strcmp(argv[i], "--keymap") && i + 1 < argc) keymap = argv[++i];
         else if (!strcmp(argv[i], "--audio-offset") && i + 1 < argc) audio_offset = argv[++i];
         else if (!strcmp(argv[i], "--calibrate")) calibrate = 1;
@@ -740,9 +800,17 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
 #ifdef ES_SHELL_LIB
     if (shell && shell->restarted)
         calibrate = 0,               /* the same argv again: the calibration already had its turn */
-        restart_options(data, &fever, &score_mode, &speed_mode, &buttons_mode, &trig_mode, &keymap, &confirm, &fullscreen, &renderer, &scale_str,
+        restart_options(data, &fever, &score_mode, &speed_mode, &buttons_mode, &trig_mode, &dpad_face, &keymap, &confirm, &fullscreen, &renderer, &scale_str,
                         &internal_scale, &native, &present_filter, &aa_opt, &high_fps, &hf_effects, &vrr_opt, &tex_upscale, &unlock, &audio_offset, &video_offset,
                         &audio_output, &audio_buf);
+#endif
+#ifdef __SWITCH__
+    /* The in-game options menu (SELECT on the title) writes <data>/launcher.json. The
+     * Switch build has no launcher/shell to restart the game, so the file is read on
+     * every launch here and its options take effect in this run. */
+    restart_options(data, &fever, &score_mode, &speed_mode, &buttons_mode, &trig_mode, &dpad_face, &keymap, &confirm, &fullscreen, &renderer, &scale_str,
+                    &internal_scale, &native, &present_filter, &aa_opt, &high_fps, &hf_effects, &vrr_opt, &tex_upscale, &unlock, &audio_offset, &video_offset,
+                    &audio_output, &audio_buf);
 #endif
     if (target_fps >= 0) {
         psp_threadman_set_fps_limit(target_fps);
@@ -798,6 +866,12 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
         else if (strcmp(trig_mode, "stick"))
             psp_log("emotionalsense: unknown triggers_2t '%s', using stick\n", trig_mode);
     }
+    djmax_dpad_face = 0;                          /* the default */
+    if (dpad_face && *dpad_face) {
+        if (!strcmp(dpad_face, "on")) djmax_dpad_face = 1;
+        else if (strcmp(dpad_face, "off"))
+            psp_log("emotionalsense: unknown dpad_face '%s', using off\n", dpad_face);
+    }
     if (strcmp(edition, ES_EDITION_KEY)) {
         psp_fatal("emotionalsense: this build is for the edition %s, not %s\n", ES_EDITION_KEY, edition);
         return 1;
@@ -808,7 +882,7 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
     {   /* what the options dialog (SELECT on the title) shows first; the player's launcher.json wins when it has the key */
         const char *fs = fullscreen;
         es_opt_seed("fever", fever); es_opt_seed("score", score_mode); es_opt_seed("speed", speed_mode);
-        es_opt_seed("button_style", buttons_mode); es_opt_seed("triggers_2t", trig_mode); es_opt_seed("confirm", confirm);
+        es_opt_seed("button_style", buttons_mode); es_opt_seed("triggers_2t", trig_mode); es_opt_seed("dpad_face", dpad_face); es_opt_seed("confirm", confirm);
         es_opt_seed("scale", scale_str); es_opt_seed("present_filter", present_filter); es_opt_seed("aa", aa_opt);
         es_opt_seed("high_fps", high_fps); es_opt_seed("high_fps_effects", hf_effects); es_opt_seed("vrr", vrr_opt);
         es_opt_seed("renderer", renderer);
@@ -846,6 +920,19 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
             }
         }
     }
+#ifdef __SWITCH__
+    /* Installed title: there is no SD data folder, but the program's RomFS can
+     * carry disc/ and module/ (mounted at romfs: by romfsInit; only the save
+     * and log folder stays on the SD card). Tried only when the SD folder has
+     * nothing, so a homebrew-menu run (SD data present) never mounts a RomFS.
+     * An explicit --data is never second-guessed. */
+    if (!is_file(elf) && !data_explicit) {
+        if (R_SUCCEEDED(romfsInit()) && is_file("romfs:/module/eboot.elf")) {
+            snprintf(elf, sizeof elf, "%s", "romfs:/module/eboot.elf");
+            data_from_romfs = 1;
+        }
+    }
+#endif
     if (!is_file(elf)) {
         psp_fatal(
             "emotionalsense: game data not found in %s\n"
@@ -865,6 +952,7 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
     psp_out("score: %s\n", djmax_score_respect ? "respect" : "original");
     psp_out("speed: %s\n", djmax_speed_respect ? "respect" : "original");
     psp_out("buttons: style option %d, 2T triggers %s\n", djmax_button_style, djmax_triggers_stick ? "stick" : "lr");
+    psp_out("buttons: D-pad left side track %s\n", djmax_dpad_face ? "on" : "off");
     djmax_score_set_dir(data);
     djmax_speed_set_dir(data);
     psp_out("data: %s\n", data);
@@ -909,12 +997,17 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
           if (!g || strcmp(g, "0")) psp_window_set_overlay_gen(es_overlay_gen); }   /* ... and when its picture changes */
     }
     psp_io_set_root(data);           /* disc0:/ -> <data>/disc, ms0:/ -> <data>/ms */
+    if (data_from_romfs) {
+        psp_io_set_disc_root("romfs:");   /* disc0:/ -> romfs:/disc; ms0:/ stays <data>/ms */
+        psp_out("disc: romfs: (installed title data)\n");
+    }
     djmax_write_glyph_keys(data);
 #ifdef ES_DISC_EDITION
     {   /* An update edition (kr102, us101): the disc is the base edition's, kept once; the update's DATA.TPA and PBOOT.PBP sit under
          * <data>/ms/PSP/GAME/<DISC_ID>/ like on a memory stick, where the new code finds them by itself (docs/editions.md section 14). */
         static char disc_root[1200];
-        if (strcmp(ES_DISC_EDITION, "kr100")) snprintf(disc_root, sizeof disc_root, "%s/editions/%s", data_root, ES_DISC_EDITION);
+        if (data_from_romfs) snprintf(disc_root, sizeof disc_root, "%s", "romfs:");
+        else if (strcmp(ES_DISC_EDITION, "kr100")) snprintf(disc_root, sizeof disc_root, "%s/editions/%s", data_root, ES_DISC_EDITION);
         else snprintf(disc_root, sizeof disc_root, "%s", data_root);
         psp_io_set_disc_root(disc_root);
         psp_out("disc: %s\n", disc_root);
@@ -1025,7 +1118,11 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
             psp_log("emotionalsense: unknown renderer '%s', using %s\n",
                     renderer, psp_render_current()->name);
     } else {
+#ifdef __SWITCH__
+        psp_render_select("gles");   /* GPU backend: OpenGL ES 3.0 through switch-mesa; host falls back to software */
+#else
         psp_render_select("vulkan");
+#endif
     }
     /* The window comes first: with --internal-scale auto the scale is the
      * smallest one that covers the window, and only the window knows how big
@@ -1054,6 +1151,10 @@ static int es_run(es_shell_api *shell, int argc, char **argv) {
 #ifdef __ANDROID__
     /* Phones run auto at 1x: 2x and up multiply the GPU's work and slowed a mid-range Adreno (512) well
      * below full speed. The launcher's option still asks for more. */
+    if (!internal_scale) internal_scale = 1;
+#endif
+#ifdef __SWITCH__
+    /* The GLES backend draws at 480x272 (1x); do not compute a bigger internal scale. */
     if (!internal_scale) internal_scale = 1;
 #endif
     if (!internal_scale) {

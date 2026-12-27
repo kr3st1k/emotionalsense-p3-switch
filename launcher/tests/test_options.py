@@ -59,6 +59,9 @@ class GameOptions(unittest.TestCase):
         self.assertEqual(env_for()["EMOTIONALSENSE_TRIGGERS_2T"], "stick")
         self.assertEqual(env_for(triggers_2t="lr")["EMOTIONALSENSE_TRIGGERS_2T"], "lr")
         self.assertEqual(env_for(triggers_2t="nonsense")["EMOTIONALSENSE_TRIGGERS_2T"], "stick")
+        self.assertEqual(env_for()["EMOTIONALSENSE_DPAD_FACE"], "off")
+        self.assertEqual(env_for(dpad_face="on")["EMOTIONALSENSE_DPAD_FACE"], "on")
+        self.assertEqual(env_for(dpad_face="nonsense")["EMOTIONALSENSE_DPAD_FACE"], "off")
 
     def test_chosen_rate_is_passed(self):
         self.assertEqual(env_for(refresh="120")["EMOTIONALSENSE_REFRESH"], "120")

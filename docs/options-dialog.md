@@ -40,7 +40,8 @@ list for the controller buttons (`pad_<action>`; with no controller, Esc or 10 s
 | option (launcher.json key) | class | proof |
 |---|---|---|
 | `button_style` | live | capture of the next screen: the Play Mode Select footer shows A / B (Xbox) after RIGHT RIGHT on the first row, log `buttons: style 2` |
-| `triggers_2t`, `fever`, `score`, `speed`, `confirm` | after a restart | not measured live. The globals are read at each use, so `triggers_2t`, `fever`, `score` and `speed` are likely live, but no song was played to prove it; `confirm` is set once at start. The dialog shows the note |
+| `triggers_2t`, `dpad_face` | live | read through input hooks on every sceCtrl read (`opt_is_live` / the generated `live=1` flag); `triggers_2t` applies at once and saves `(live, saved)`, `dpad_face` passes the stick X axis to `dpad_as_face_now` and saves the same way |
+| `triggers_2t`, `fever`, `score`, `speed`, `confirm` | after a restart (`triggers_2t` is applied at once by `opt_is_live` in `exit_dialog.c`; it is read through the trigger hook on every sceCtrl read), except `triggers_2t` which is live | not measured live for the rule options. The globals are read at each use, so `fever`, `score` and `speed` are likely live, but no song was played to prove it; `confirm` is set once at start. The dialog shows the note for the other rows |
 | `start_mode`, `scale`, `present_filter`, `aa`, `high_fps`, `high_fps_effects`, `vrr`, `bga_smooth`, `renderer` | after a restart | read once at start |
 
 Rows not on Android: `start_mode`, `vrr`; values not offered there: `scale` native and above 4, `renderer` auto.

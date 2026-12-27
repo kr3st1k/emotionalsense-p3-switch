@@ -70,3 +70,21 @@ android/local.properties
 *.keystore
 *.jks
 *.p12
+
+# ---------------------------------------------------------------------------
+# Nintendo Switch: the game data prepared on the PC, the built homebrew and the
+# console keys are all local. They are derived from the player's own disc and
+# are never committed.
+# ---------------------------------------------------------------------------
+/data-switch/
+/switch-data/
+*.nro
+*.nsp
+*.nsz
+*.xci
+*.nca
+*.kip
+*.romfs
+/prod.keys
+*.keys
+/build-tools/

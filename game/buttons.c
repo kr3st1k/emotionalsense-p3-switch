@@ -22,12 +22,14 @@
 #include "button_style.h"
 
 int djmax_playing(void);                 /* guest_patches.c */
+int djmax_song_paused(void);             /* guest_patches.c */
 int djmax_swap_now(void);                /* hle_djmax.c */
 int djmax_confirm_cross(void);
 void djmax_install_glyph_rules(void);
 
 int djmax_button_style = BS_AUTO;        /* the option */
 int djmax_triggers_stick = 1;            /* the option: 1 stick (default), 0 lr */
+int djmax_dpad_face = 0;                 /* the option: 1 = in a .2T song with the stick left, D-pad = left side track buttons */
 
 /* ---- T ---- */
 #define STYLE_BYTE ES_STYLE_BYTE           /* options struct 0x130E58 +5: 0 4T, 1 6T, 2 3.2T, 3 4.2T, 4 6.2T */
@@ -36,9 +38,45 @@ static int triggers_as_stick_now(void) {
     /* The gameplay scene and the style byte only: the answer must not depend on the song player's
      * flag (PAUSE / start / a player that changed), which is what the first version read. Outside
      * a song nothing reads the stick as a side note, so a trigger as the stick there is harmless. */
-    if (!djmax_triggers_stick || psp_scene_now() != 3u) return 0;
+    const int opt = djmax_triggers_stick;
+    const unsigned scene = psp_scene_now();
     uint8_t st = psp_read8(STYLE_BYTE);
-    return st >= 2 && st <= 4;
+    const int as_stick = opt && scene == 3u && st >= 2 && st <= 4;
+    {   /* diagnostic (es-debug.log): what the trigger hook saw the first time and whenever it changes */
+        static int trace = -1, last = -1;
+        if (trace < 0) trace = getenv("EMOTIONALSENSE_TRACE_INPUT") != NULL;
+        if (trace && as_stick != last) {
+            psp_log("2t: triggers as stick=%d (option stick=%d, scene=%u, style=%u)\n", as_stick, opt, scene, (unsigned)st);
+            last = as_stick;
+        }
+    }
+    return as_stick;
+}
+
+/* dpad_face: in a playing 3.2T/4.2T/6.2T song (scene 3, not paused) while the stick is held left
+ * (ax < 64: the physical stick or LT with triggers_2t=stick) the D-pad arrows press the left side
+ * track's lanes: Left = Square, Up = Triangle, Right = Circle. The right side track keeps the face
+ * buttons; the centre lanes (stick centred) and the menus / pause menu keep the plain D-pad.
+ * Read through the input hook on every sceCtrl read (it gets the stick X axis after the trigger
+ * hook). */
+static int dpad_as_face_now(uint8_t ax) {
+    const int opt = djmax_dpad_face;
+    const unsigned scene = psp_scene_now();
+    const unsigned st = psp_read8(STYLE_BYTE);
+    const int paused = scene == 3u && djmax_song_paused();
+    /* A running .2T song only: not the loading screen before the chart starts (scene 3, player
+     * flag 0), not the pause / game over menu, not 4T / 6T and not the stick's centre or right. */
+    const int on = opt && scene == 3u && !paused && djmax_playing() && st >= 2u && st <= 4u && ax < 64u;
+    {   /* diagnostic (es-debug.log): the first time and whenever the answer changes */
+        static int trace = -1, last = -1;
+        if (trace < 0) trace = getenv("EMOTIONALSENSE_TRACE_INPUT") != NULL;
+        if (trace && on != last) {
+            psp_log("dpad: left side track=%d (option=%d, scene=%u, style=%u, ax=%u, paused=%d)\n",
+                    on, opt, scene, st, (unsigned)ax, paused);
+            last = on;
+        }
+    }
+    return on;
 }
 
 /* ---- B ---- */
@@ -113,4 +151,5 @@ void djmax_buttons_init(void) {
     }
     djmax_install_glyph_rules();
     psp_ctrl_set_trigger_hook(triggers_as_stick_now);
+    psp_ctrl_set_dpad_face_hook(dpad_as_face_now);
 }

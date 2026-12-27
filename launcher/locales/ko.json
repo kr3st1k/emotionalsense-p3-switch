@@ -210,6 +210,8 @@
  "options.triggers": ".2T 모드의 트리거",
  "options.triggers.stick": "아날로그(사이드 노트)",
  "options.triggers.lr": "L/R(속도)",
+ "options.dpad": "왼쪽 사이드 트랙을 십자 버튼으로",
+ "options.hint_dpad": "3.2T·4.2T·6.2T 곡 중 아날로그 스틱을 왼쪽으로 유지하면(LT 또는 왼쪽 스틱) 십자 버튼으로 □·△·○를 누를 수 있습니다(왼쪽=□, 위=△, 오른쪽=○). 오른쪽 사이드 트랙은 페이스 버튼 그대로이며, 메뉴와 중앙 레인에는 영향이 없습니다.",
  "options.hint_triggers": "3.2T, 4.2T, 6.2T 곡에서는 왼쪽과 오른쪽 트리거가 아날로그 스틱처럼 사이드 노트를 칩니다(스틱도 그대로 동작하고, 키보드의 E와 R도 같습니다). L/R: 트리거가 L과 R이 되어 버전 0.1처럼 속도가 바뀝니다. 그 밖의 곳에서는 트리거가 항상 L과 R입니다.",
  "options.confirm.letter": "{btn}로 확인",
  "options.hint_confirm_letter": "아시아 버전에서는 {east}, 서양 버전에서는 {south}로 확인합니다. 게임 안에서는 메뉴에만 적용되고 레인 키에는 영향을 주지 않습니다.",

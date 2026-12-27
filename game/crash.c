@@ -35,14 +35,16 @@
 #  endif
 #  include <errno.h>
 #  include <fcntl.h>
-#  include <link.h>
 #  include <pthread.h>
 #  include <signal.h>
-#  include <sys/ioctl.h>
 #  include <sys/stat.h>
-#  include <sys/utsname.h>
-#  include <ucontext.h>
 #  include <unistd.h>
+#  ifndef __SWITCH__
+#    include <link.h>
+#    include <sys/ioctl.h>
+#    include <sys/utsname.h>
+#    include <ucontext.h>
+#  endif
 #  if defined(__GLIBC__) && !defined(__ANDROID__)
 #    include <execinfo.h>
 #  endif
@@ -129,7 +131,7 @@ static const mod_t *mod_of(uintptr_t a) {
     return NULL;
 }
 
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__SWITCH__)
 static int phdr_cb(struct dl_phdr_info *info, size_t sz, void *u) {
     (void)sz; (void)u;
     if (g_nmod >= (int)(sizeof g_mod / sizeof g_mod[0])) return 1;
@@ -210,6 +212,8 @@ static void report_body(const char *kind, const char *detail, uintptr_t fault_ad
         if (GetProcAddress(GetModuleHandleA("ntdll.dll"), "wine_get_version")) ap_s(" (Wine)");
         ap_c('\n');
     }
+#elif defined(__SWITCH__)
+    ap_s("os: Nintendo Switch (Horizon)\n");
 #else
     {
         struct utsname u;
@@ -473,6 +477,9 @@ static int pipe_pending(int rd) {
     HANDLE h = (HANDLE)_get_osfhandle(rd);
     if (!PeekNamedPipe(h, NULL, 0, NULL, &avail, NULL)) return 0;
     return (int)avail;
+#elif defined(__SWITCH__)
+    (void)rd;
+    return 0;
 #else
     int avail = 0;
     if (ioctl(rd, FIONREAD, &avail) != 0) return 0;
@@ -481,6 +488,10 @@ static int pipe_pending(int rd) {
 }
 
 static void tee_start(int fd, int idx) {
+#ifdef __SWITCH__   /* no pipe/dup2/ioctl tee on Horizon: the log ring still receives lines through ring_hook */
+    (void)fd; (void)idx;
+    return;
+#else
     int p[2];
 #ifdef _WIN32
     if (_pipe(p, 1 << 16, _O_BINARY) != 0) return;
@@ -504,6 +515,7 @@ static void tee_start(int fd, int idx) {
     g_tee[idx].started = 1;
 #endif
     g_tee_on = 1;
+#endif
 }
 
 static void sleep_ms(int ms) {
@@ -549,7 +561,12 @@ static void emit(const char *kind, const char *detail, uintptr_t fault, uintptr_
 }
 
 #ifdef _WIN32
-
+#if defined(__MINGW32__) && !defined(_UCRT)
+/* The msvcrt-based MinGW-w64 import library has no _set_abort_behavior (UCRT and MSVC do). */
+static void es_set_abort_behavior(unsigned int flags, unsigned int mask) { (void)flags; (void)mask; }
+#else
+#define es_set_abort_behavior _set_abort_behavior
+#endif
 typedef struct { DWORD ThreadId; PEXCEPTION_POINTERS ExceptionPointers; BOOL ClientPointers; } MDEI;
 typedef BOOL (WINAPI *MiniDumpWriteDumpFn)(HANDLE, DWORD, HANDLE, int, MDEI *, void *, void *);
 
@@ -616,7 +633,7 @@ static void win_abort(int sig) {
     TerminateProcess(GetCurrentProcess(), 3);
 }
 
-#else  /* POSIX */
+#elif !defined(__SWITCH__)  /* POSIX signals */
 
 static uintptr_t uc_pc(void *uc) {
     (void)uc;
@@ -775,9 +792,12 @@ void es_crash_init(const char *data) {
     win_module_info();
     SetUnhandledExceptionFilter(win_filter);
     signal(SIGABRT, win_abort);
-    _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    es_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
     HANDLE wt = CreateThread(NULL, 0, watchdog, NULL, 0, NULL);
     if (wt) CloseHandle(wt);
+#elif defined(__SWITCH__)
+    /* Horizon homebrew: no dl_iterate_phdr/sigaltstack/sigaction stack; the watchdog and reports still run. */
+    g_wd_on = pthread_create(&g_wd_th, NULL, watchdog, NULL) == 0;
 #else
     dl_iterate_phdr(phdr_cb, NULL);
 #if defined(__GLIBC__) && !defined(__ANDROID__)
@@ -827,6 +847,7 @@ void es_crash_shutdown(void) {
         g_wd_stop = 0;
     }
     if (!g_tee_on && !psp_hle_trace_hook) return;
+#ifndef __SWITCH__
     struct sigaction dfl;
     memset(&dfl, 0, sizeof dfl);
     dfl.sa_handler = SIG_DFL;
@@ -835,6 +856,7 @@ void es_crash_shutdown(void) {
     for (unsigned i = 0; i < sizeof sigs / sizeof sigs[0]; i++) sigaction(sigs[i], &dfl, NULL);
     stack_t ss = { .ss_flags = SS_DISABLE };
     sigaltstack(&ss, NULL);
+#endif
     psp_log_set_line_hook(NULL);
     psp_hle_trace_hook = NULL;
     psp_set_miss_handler(NULL);

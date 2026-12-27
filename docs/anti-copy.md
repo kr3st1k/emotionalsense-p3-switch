@@ -160,3 +160,16 @@ the same LBAs back to the same container (`raw_read` picks the container by the 
 container's first one and the CRC32 still closes; the trace prints the same verdict (`umd: check ... a2=60 a3=60 a4=60 a5=35`) at the
 same vblank as the run with the file (418 in both, the second check at 766 to 770). The file therefore does not change whether the
 check passes; it makes the numbers the guest sees the retail ones of the player's own disc.
+
+## Switch
+
+The Switch build uses the same HLE device and passes the check too. A measured
+boot check under Ryujinx 1.4.0 printed
+`umd: check vblank=4663 fmt=b9b5c a2=65 a3=65 a4=65 a5=38` (all above the
+20/30/50 ms thresholds). `psp_threadman_sleep_exact` in
+`psprecomp/src/hle/threadman.c` now waits until a monotonic deadline even if the
+guest thread is woken early, so an unrelated wakeup or an early return from the
+condition wait cannot shorten the emulated UMD ioctl time the game measures.
+With the `sdmc:/switch/es-debug` marker present, the verdict is written to
+`sdmc:/switch/es-debug.log` (`EMOTIONALSENSE_TRACE_UMD=1` is set by the same
+diagnostic block).
