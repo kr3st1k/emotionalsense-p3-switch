@@ -210,9 +210,9 @@ android {
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = File(ksPath!!)
-                storePassword = ksPass
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASS")
                 keyAlias = ksAlias
-                keyPassword = ksKeyPass
+                keyPassword = System.getenv("ANDROID_KEY_PASS")
             }
         }
     }
